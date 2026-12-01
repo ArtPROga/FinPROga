@@ -27,7 +27,7 @@ from typing import Any
 class CreditCalculator: 
     """Калькулятор расчёта кредита/ипотеки"""
 
-    def __init__(self, debt: int, annual_rate: float, monthly_payment: int) -> Any: # Метод для получения (инициализации) данных
+    def __init__(self, debt: int, annual_rate: float, monthly_payment: int) -> None: # Метод для получения (инициализации) данных
         self.debt = debt # долг
         self.annual_rate = annual_rate # ставка
         self.monthly_payment = monthly_payment # ежемесячный платёж
@@ -62,34 +62,68 @@ class CreditCalculator:
         self.total_paid = self.monthly_payment * self.month
         self.overpayment = self.total_paid - self.debt_start
 
+        now = datetime.now()
+        date = now.strftime("%m-%d-%Y")
+        time = now.strftime("%H:%M:%S\n")
+    
         return { # Возвращаем данные для вывода итогов
             "month": self.month,
             "year": self.year,
             "months": self.months,
-            "totalpaid": self.total_paid,
+            "total_paid": self.total_paid,
             "overpayment": self.overpayment,
             "debt_start": self.debt_start,
             "monthly_rate": self.monthly_rate,
             "annual_rate": self.annual_rate,
-            "monthly_payment": self.monthly_payment
+            "monthly_payment": self.monthly_payment,
+            "date": date,
+            "time": time
         }
 
-now = datetime.now()
-date = now.strftime("%m-%d-%Y")
-time = now.strftime("%H:%M:%S\n")
-years = now.strftime("%Y")
-
 def result(data: Any) -> str: # Результаты:
-    print(f"\n" + "="*40)
-    print(f"{GREEN}{BOLD}РЕЗУЛЬТАТ{WHITE}:")
-    print(f"Взятая сумма кредита/ипотеки: {data['debt_start']:,} руб")
-    print(f"Срок погашения кредита: {data['year']} лет(год/-а) и {data['months']} месяц(-ев)")
-    print(f"{data['month']} месяц(-ев)")
-    print(f"Переплата: {data['overpayment']:,.0f} руб")
-    print(f"Всего отдано: {data['totalpaid']:,.0f} руб{RESET}")
-    print("="*40)
-    print(f"Дата расчёта кредита/ипотеки: {date}")
-    print(f"Время: {time}")
+    result_data = [
+        "\n" + "="*40,
+        f"РЕЗУЛЬТАТ:",
+        f"Взятая сумма кредита/ипотеки: {data['debt_start']:,} руб",
+        f"Срок погашения кредита: {data['year']} лет(год/-а) и {data['months']} месяц(-ев)",
+        f"{data['month']} месяц(-ев)",
+        f"Переплата: {data['overpayment']:,.0f} руб",
+        f"Всего отдано: {data['total_paid']:,.0f} руб",
+        "="*40,
+        f"Дата расчёта кредита/ипотеки: {data['date']}",
+        f"Время: {data['time']}"
+    ]
+
+    for result in result_data:
+        print(result)
+
+    now = datetime.now()
+    years = now.strftime("%Y")
+
+    table_data = [
+                "\n| Год  | Остаток долга | Проценты за год |",
+                "|------|---------------|-----------------|"
+            ]
+    
+    debt_tab = data['debt_start']
+    monthly_rate = data['annual_rate'] / 100 / 12
+    year = data['year']
+    monthly_payment = data['monthly_payment']
+
+    for year in range(1, 100):
+        percent_year = 0
+        for months in range(12):
+            percent = debt_tab * monthly_rate
+            percent_year += percent
+            debt_tab = debt_tab + percent - monthly_payment
+            if debt_tab < 0:
+                debt_tab = 0
+
+        text = f"| {year:4} | {round(debt_tab, 2):>13} | {round(percent_year, 2):>14}  |"
+        table_data.append(text)
+        if debt_tab <= 0:
+            print()
+            break
 
     print(f"{BOLD}{PURPLE}Показать таблицу погашения по годам? (да/нет){WHITE}")
 
@@ -97,28 +131,9 @@ def result(data: Any) -> str: # Результаты:
     print(f"{RESET}")
 
     if user_input.lower().strip() in ["да", "lf"]:
-
-        print("\n| Год  | Остаток долга | Проценты за год |")
-        print("|------|---------------|-----------------|")
-
-        debt_tab = data['debt_start']
-        monthly_rate = data['annual_rate'] / 100 / 12
-        year = data['year']
-        monthly_payment = data['monthly_payment']
-
-        for year in range(1, 100):
-            percent_year = 0
-            for months in range(12):
-                percent = debt_tab * monthly_rate
-                percent_year += percent
-                debt_tab = debt_tab + percent - monthly_payment
-                if debt_tab < 0:
-                    debt_tab = 0
-
-            print(f"| {year:4} | {round(debt_tab, 2):>13} | {round(percent_year, 2):>14}  |")
-            if debt_tab <= 0:
-                print()
-                break
+    
+        for table_datas in table_data:
+            print(table_datas)
 
     print(f"{BOLD}{PURPLE}\nСохранить отчёт в файл? (да/нет){WHITE}")
     user_input = input("> ")
@@ -128,44 +143,12 @@ def result(data: Any) -> str: # Результаты:
 
         filename = f"Калькулятор_Кредита_Ипотеки_{now.strftime('%m.%d.%Y_%H-%M-%S')}.txt"
         with open(filename, "w", encoding="utf-8") as f:
-            """Результат"""
-            f.write(f"Результат:\n")
-            f.write("\n")
-            f.write(f"Взятая сумма кредита/ипотеки: {data['debt_start']:,} руб\n")
-            f.write(f"Срок погашения: {data['year']} лет(год/-a) и {data['months']} месяц(-ев)\n")
-            f.write(f"{data['month']} месяц(-ев)\n")
-            f.write(f"Переплата: {data['overpayment']:,.0f} руб\n")
-            f.write(f"Всего отдано: {data['totalpaid']:,.0f} руб\n")
-            f.write("="*40 + "\n")
-            f.write(f"Дата расчёта кредита/ипотеки: {date}\n")
-            f.write(f"Время: {time}\n")
 
-            """Таблица погашения по годам"""
-            f.write("\nТаблица погашения по годам:\n")
-            f.write("\n")
-            f.write("| Год  | Остаток долга | Проценты за год |\n")
-            f.write("|------|---------------|-----------------|\n")
+            """Результат и таблица погашения."""
+            f.write("\n".join(result_data) + "\n")
+            f.write("\n\n" + "Таблица погашения по годам:")
+            f.write("\n".join(table_data) + "\n\n")
 
-            debt_tab = data['debt_start']
-            monthly_rate = data['annual_rate'] / 100 / 12
-            year = data['year']
-            monthly_payment = data['monthly_payment']
-            
-            for year in range(1, 100):
-                percent_year = 0
-                for months in range(12):
-                    percent = debt_tab * monthly_rate
-                    percent_year += percent
-                    debt_tab = debt_tab + percent - monthly_payment
-                    if debt_tab < 0:
-                        debt_tab = 0
-            
-                f.write(f"| {year:4} | {round(debt_tab, 2):>13} | {round(percent_year, 2):>14}  |\n")
-                if debt_tab <= 0:
-                    print()
-                    break
-
-            f.write("\n\n" + "="*50 + "\n")
             f.write("Software: FinPROga\n")
             f.write("Author: ArtPROga (Artem)\n")
             f.write(f"© {years} All rigths reserved.")
@@ -223,14 +206,12 @@ def credit_user_data() -> Any:
     except ValueError as ve:
         print(f"\n{BOLD}{RED}Ошибка: {ve}{WHITE}")
 
-# =============================================================================
-
 class CurrencyConverter:
     """Конвертация валют"""
-    def __init__(self, rates: int|str) -> Any:
+    def __init__(self, rates: dict[str, float]) -> None:
         self.rates = rates
 
-    def convert(self, rub_amount: int, currency_code: int) -> str:
+    def convert(self, rub_amount: int, currency_code: int) -> float:
 
         if currency_code not in self.rates:
             raise ValueError("Валюта не найдена")
@@ -250,8 +231,8 @@ CURRENCIES = {
     9: ("BYN", "Белорусский рубль"),
 }
 
-def currency_statistics() -> Any | None:
-    def target_currency(rates) -> Any:
+def currency_statistics() -> None:
+    def target_currency(rates: dict[str, float] | None) -> None:
 
         converter = CurrencyConverter(rates)
 
@@ -277,7 +258,7 @@ def currency_statistics() -> Any | None:
                         continue
                                                                         
                     code, name = CURRENCIES[currency_code]
-                                                                        
+                                                                      
                     try:
                         print("\nВведите сумму в рублях")
                         rub_amount = float(input("Ввод: > ").replace(",", "."))
@@ -302,10 +283,10 @@ def currency_statistics() -> Any | None:
                 break
             break
 
-    def online() -> int | None:
+    def online() -> dict[str, float] | None:
         """Онлайн режим работы."""
         try:
-            response = requests.get("https://www.cbr-xml-daily.ru/daily_json.js")
+            response = requests.get("https://www.cbr-xml-daily.ru/daily_json.js", timeout=10)
 
             if response.status_code == 200:
                 data = response.json()
@@ -335,18 +316,18 @@ def currency_statistics() -> Any | None:
             print(f"{RED}Ошибка: Не удается загрузить страницу, проверьте ваше подключение к интернету и попробуйте снова{WHITE}")
             return
         
-    def offline() -> int:
+    def offline() -> dict[str, float]:
         """Оффлайн режим работы"""
         rates = {
-            "USD": 85,
-            "EUR": 95,
-            "CNY": 12,
-            "GBP": 100,
-            "JPY": 48,
-            "CHF": 95,
-            "TRY": 15,
-            "KZT": 15,
-            "BYN": 26,
+            "USD": 85.0,
+            "EUR": 95.0,
+            "CNY": 12.0,
+            "GBP": 100.0,
+            "JPY": 48.0,
+            "CHF": 95.0,
+            "TRY": 15.0,
+            "KZT": 15.0,
+            "BYN": 26.0,
         }
 
         print("\n === Курсы валют: === ")
@@ -390,12 +371,14 @@ def currency_statistics() -> Any | None:
         except KeyboardInterrupt:
             print()
             break
-# =============================================================================
 
 """Использование программы"""
-def user_input() -> Any:
+def user_input() -> None:
+    now = datetime.now()
+    years = now.strftime("%Y")
+
     print("\n"*10 + f"{BOLD}=== {ITALIC}{PURPLE}FinPROga{RESET}{BOLD} - {YELLOW}финансовая программа {WHITE}===")
-    print("Version: 1.3.1.0")
+    print("Version: 1.3.2")
     print("Author: ArtPROga (ArtPRO)")
     print(f"© {years} All rigths reserved.{RESET}")
 
