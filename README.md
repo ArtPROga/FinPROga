@@ -27,10 +27,6 @@
 3. Запустите программу: `python FinPROga.py` ИЛИ через треугольник в правом верхнем углу.
 
 
-## Текущая версия:
-Version: 1.3.1.0
-
-
 ## Автор
 ArtPROga (ArtPRO)
 © 2026 All rigths reserved.
